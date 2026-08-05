@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Столи">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-512.png">
+<title>Три столи</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{height:100%}
+body{position:fixed;inset:0;overflow:hidden;background:#1a1a2e;color:#e8e8f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;touch-action:manipulation;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;outline:none;color:inherit;background:none;border:0}
+#app{height:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px calc(env(safe-area-inset-bottom,0px) + 14px)}
+header{display:flex;align-items:center;gap:8px}
+h1{font-size:12px;letter-spacing:2px;font-weight:700;color:#8f8fb3;text-transform:uppercase;flex:1}
+.hpill{display:flex;align-items:center;gap:2px;background:#252547;border-radius:12px;padding:3px}
+.hpill button{width:30px;height:34px;font-size:18px;font-weight:700;color:#c9c9e8;border-radius:9px}
+.hpill button:active{background:#33335a;transform:scale(.92)}
+.hmid{min-width:44px;text-align:center;line-height:1.05}
+.hmid small{display:block;font-size:9px;color:#8f8fb3;text-transform:uppercase;letter-spacing:1px}
+.hmid b{font-size:15px;color:#ffd166}
+.icoBtn{width:40px;height:40px;border-radius:12px;background:#252547;color:#c9c9e8;font-size:19px;line-height:1;flex:none}
+.icoBtn:active{transform:scale(.9)}
+#balRow{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:8px 0 2px}
+#balRow .cur{font-size:15px;color:#8f8fb3}
+#bal{font-size:34px;font-weight:800;letter-spacing:.5px}
+#rec{font-size:11px;color:#8f8fb3}
+#phaseBar{margin-top:8px;background:#20203c;border-radius:12px;padding:8px 12px 10px;position:relative;overflow:hidden}
+#phRow{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+#phLbl{color:#2dd4a7;letter-spacing:.5px}
+body.spinPhase #phLbl{color:#ffd166}
+#phSec{font-variant-numeric:tabular-nums;color:#dcdcf0}
+#phTrack{margin-top:7px;height:4px;border-radius:2px;background:#31315a;overflow:hidden}
+#phFill{height:100%;border-radius:2px;background:#2dd4a7;width:100%;transition:width .25s linear}
+body.spinPhase #phFill{background:#ffd166}
+#tables{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tcard{background:#23233d;border:2px solid transparent;border-radius:14px;padding:8px 6px 7px;text-align:center;transition:border-color .2s,transform .1s;position:relative}
+.tcard.pickable:active{transform:scale(.96)}
+.tcard.pickable{border-color:#31315a}
+.tcard.mine{border-color:#ffd166;box-shadow:0 0 14px rgba(255,209,102,.18)}
+.tname{font-size:11px;font-weight:700;color:#a9a9cc;letter-spacing:.5px;min-height:15px}
+.chipMine{display:inline-block;margin-left:4px;font-size:8px;background:#ffd166;color:#332b00;border-radius:5px;padding:1px 4px;vertical-align:1px;letter-spacing:.5px}
+.tres{height:52px;display:flex;align-items:center;justify-content:center;margin-top:4px}
+.num{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.num.r{background:radial-gradient(circle at 32% 28%,#ff4a4a,#b00505)}
+.num.b{background:radial-gradient(circle at 32% 28%,#3a3a44,#0a0a0e);border:1px solid #44444e}
+.num.g{background:radial-gradient(circle at 32% 28%,#2ecf7d,#067a3e)}
+.num.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.wheel{width:42px;height:42px;border-radius:50%;background:conic-gradient(#e01515 0 12.5%,#17171c 12.5% 25%,#e01515 25% 37.5%,#17171c 37.5% 50%,#e01515 50% 62.5%,#17171c 62.5% 75%,#e01515 75% 87.5%,#17171c 87.5% 100%);animation:rot 1.1s linear infinite;position:relative}
+.wheel::after{content:'';position:absolute;inset:9px;border-radius:50%;background:#23233d}
+@keyframes rot{to{transform:rotate(360deg)}}
+.tsteps{min-height:16px;margin-top:3px;display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
+.tsteps i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.tsteps i.x{background:#e01515;clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%)}
+.tsteps i.cur{background:#ffd166;animation:pulse 1s ease-in-out infinite}
+.tsteps i.fut{background:#3a3a5e}
+@keyframes pulse{50%{transform:scale(1.5);opacity:.6}}
+.okTxt{font-size:9.5px;font-weight:700;color:#2dd4a7}
+.badTxt{font-size:9.5px;font-weight:700;color:#ff6f6f}
+.thist{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:6px}
+.hq{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:700;color:#fff}
+.hq.r{background:#c01111}
+.hq.b{background:#111116;border:1px solid #3a3a44}
+.hq.g{background:#0d8a49}
+#panel{margin-top:10px;background:#20203c;border-radius:12px;padding:10px 12px;min-height:62px}
+.p1{font-size:14px;font-weight:700;line-height:1.35}
+.p2{font-size:12px;color:#a9a9cc;margin-top:4px;line-height:1.45}
+.cw{padding:1px 6px;border-radius:6px;font-size:12px;vertical-align:1px}
+.cw.cr{background:#c01111;color:#fff}
+.cw.cb{background:#111116;color:#fff;border:1px solid #4a4a55}
+.ok{color:#2dd4a7}
+.bad{color:#ff6f6f}
+.warn{color:#ffd166}
+.cmpBox{margin-top:10px;background:#23233d;border:1px solid #33335a;border-radius:14px;padding:10px 12px;position:relative}
+.cmpBox.hidden{display:none}
+.cmpHead{font-size:11px;color:#8f8fb3;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;padding-right:24px}
+.cmpRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1px solid #2c2c4e;font-size:12.5px}
+.cmpT{font-weight:700;flex:none}
+.you{display:inline-block;font-size:8.5px;background:#ffd166;color:#332b00;border-radius:5px;padding:1px 4px;margin-left:3px;vertical-align:1px}
+.cmpR{text-align:right;color:#c9c9e0;line-height:1.35}
+.cmpFoot{margin-top:7px;padding-top:7px;border-top:1px solid #2c2c4e;font-size:12.5px;font-weight:700;text-align:center;color:#c9c9e0}
+.cmpFoot.gold{color:#ffd166}
+.cmpFoot.wait{color:#8f8fb3;font-weight:400}
+.cmpX{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:8px;background:#31315a;color:#a9a9cc;font-size:12px}
+#toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translate(-50%,-140%);max-width:86%;background:#33335a;color:#fff;font-size:14px;font-weight:700;padding:11px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .3s cubic-bezier(.3,1.3,.5,1);z-index:60;text-align:center;pointer-events:none}
+#toast.on{transform:translate(-50%,0)}
+#toast.good{background:#0d7a52}
+#toast.bad{background:#9c1220}
+#toast.gold{background:#8a6d00}
+#toast.info{background:#33335a}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(8,8,18,.66);display:flex;align-items:flex-end;justify-content:center;opacity:1;transition:opacity .2s}
+.modal.hidden{opacity:0;pointer-events:none}
+.sheet{width:100%;max-width:440px;max-height:88vh;overflow-y:auto;background:#23233d;border-radius:22px 22px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 18px)}
+.modal.hidden .sheet{transform:translateY(40px)}
+.sheet{transition:transform .25s}
+.sheet h2{font-size:18px;margin-bottom:12px;text-align:center}
+.row{display:flex;align-items:center;justify-content:space-between;margin:12px 0;gap:10px}
+.lbl{font-size:14.5px;font-weight:600}
+.sub{display:block;font-size:11.5px;font-weight:400;color:#9a9ac0;margin-top:2px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:42px;height:42px;border-radius:12px;background:#33335a;color:#fff;font-size:21px;font-weight:700}
+.step button:active{transform:scale(.9)}
+.step b{min-width:26px;text-align:center;font-size:18px}
+#inBal{width:110px;padding:10px;border-radius:10px;border:1px solid #44446e;background:#1a1a2e;color:#fff;font-size:16px;font-weight:700;text-align:right}
+#btnApplyBal{padding:10px 12px;border-radius:10px;background:#33335a;font-size:13px;font-weight:700}
+#btnApplyBal:disabled{opacity:.4}
+#balNote{font-size:11px;color:#ffd166;margin-top:-6px;min-height:0}
+.cbtn{flex:1;padding:12px;border-radius:12px;font-size:14px;font-weight:800;letter-spacing:1px;opacity:.45;border:2px solid transparent}
+.cbtn.r{background:#c01111;color:#fff}
+.cbtn.b{background:#111116;color:#fff;border-color:#4a4a55}
+.cbtn.on{opacity:1;border-color:#ffd166}
+.planPrev{font-size:12px;color:#a9a9cc;background:rgba(255,209,102,.06);border:1px solid rgba(255,209,102,.2);padding:9px 11px;border-radius:11px;line-height:1.5;margin:10px 0}
+.btnRow{display:flex;gap:8px;margin-top:12px}
+.dngr{flex:1;padding:12px;border-radius:12px;background:none;border:1.5px solid #c8102e;color:#ff6f6f;font-size:13px;font-weight:600}
+#btnCloseSet,#btnCloseStats{width:100%;margin-top:10px;padding:14px;border-radius:14px;background:#c8102e;color:#fff;font-size:16px;font-weight:700}
+.stBig{font-size:14px;margin:8px 0;line-height:1.4}
+.stRow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12.5px}
+.stL{flex:none;width:86px;color:#a9a9cc}
+.stBar{flex:1;height:12px;border-radius:6px;background:#1a1a2e;overflow:hidden}
+.stBar i{display:block;height:100%;background:#2dd4a7;border-radius:6px;min-width:2px}
+.stRow b{min-width:22px;text-align:right}
+.stEmpty{font-size:12.5px;color:#8f8fb3;text-align:center;margin:10px 0}
+.stHr{border-top:1px solid #33335a;margin:12px 0}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#fx i{position:absolute;top:-14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(var(--r,360deg))}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Три столи</h1>
+    <div class="hpill">
+      <button id="hMinus">&#8722;</button>
+      <div class="hmid"><small>Щастя</small><b id="hVal">5</b></div>
+      <button id="hPlus">+</button>
+    </div>
+    <button class="icoBtn" id="btnStats" aria-label="Статистика">&#128202;</button>
+    <button class="icoBtn" id="btnSettings" aria-label="Налаштування">&#x2699;&#xFE0E;</button>
+  </header>
+
+  <div id="balRow"><span class="cur">Баланс</span><b id="bal">310</b><span class="cur">₴</span><span id="rec"></span></div>
+
+  <div id="phaseBar">
+    <div id="phRow"><span id="phLbl">Ставки відкрито</span><span id="phSec">15с</span></div>
+    <div id="phTrack"><div id="phFill"></div></div>
+  </div>
+
+  <div id="tables"></div>
+  <div id="panel"></div>
+  <div id="cmp" class="cmpBox hidden"></div>
+</div>
+
+<div id="toast"></div>
+
+<div id="modalSet" class="modal hidden">
+  <div class="sheet">
+    <h2>Налаштування</h2>
+    <div class="row">
+      <div class="lbl">Рахунок, ₴<span class="sub">скільки грошей у грі</span></div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input id="inBal" type="number" inputmode="numeric" min="0" max="99999999">
+        <button id="btnApplyBal">OK</button>
+      </div>
+    </div>
+    <div id="balNote"></div>
+    <div class="row">
+      <div class="lbl">Ставок підряд<span class="sub">кроків у серії</span></div>
+      <div class="step"><button id="sMinus">&#8722;</button><b id="vSteps">5</b><button id="sPlus">+</button></div>
+    </div>
+    <div class="row">
+      <div class="lbl">Ставлю на</div>
+      <div style="display:flex;gap:8px;flex:1;max-width:220px">
+        <button id="optR" class="cbtn r">ЧЕРВОНЕ</button>
+        <button id="optB" class="cbtn b">ЧОРНЕ</button>
+      </div>
+    </div>
+    <div class="planPrev" id="planPrev"></div>
+    <div class="btnRow">
+      <button class="dngr" id="btnResetStats">Скинути статистику</button>
+      <button class="dngr" id="btnResetAll">Скинути все</button>
+    </div>
+    <button id="btnCloseSet">Готово</button>
+  </div>
+</div>
+
+<div id="modalStats" class="modal hidden">
+  <div class="sheet">
+    <h2>Статистика</h2>
+    <div id="stTop"></div>
+    <div class="stHr"></div>
+    <div class="lbl" style="margin-bottom:6px">З якого разу вгадував</div>
+    <div id="stSteps"></div>
+    <button id="btnCloseStats">Готово</button>
+  </div>
+</div>
+
+<div id="fx"></div>
+
+<script>
+(function(){
+'use strict';
+var FAST=/(^|[?&])fast/.test(location.search);
+var BET_MS=FAST?4000:15000, SPIN_MS=FAST?3000:15000;
+var QSPIN=1500, QGAP=1100, LATE_CUT=1200;
+var KEY='tables3-v1', UNIT=5, NT=3, HKEEP=24, HSHOW=12, MAXSTEPS=8;
+var REDS={1:1,3:1,5:1,7:1,9:1,12:1,14:1,16:1,18:1,19:1,21:1,23:1,25:1,27:1,30:1,32:1,34:1,36:1};
+function colorOf(n){return n===0?'g':(REDS[n]?'r':'b');}
+function rnd37(){return Math.floor(Math.random()*37);}
+function fmt(n){
+  var s=String(Math.round(Math.abs(n)));
+  var out=s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  return (n<0?'−':'')+out;
+}
+function ukr(n,one,few,many){var a=n%10,b=n%100;if(a===1&&b!==11)return one;if(a>=2&&a<=4&&(b<10||b>=20))return few;return many;}
+function $(id){return document.getElementById(id);}
+function colorName(c){return c==='r'?'ЧЕРВОНЕ':'ЧОРНЕ';}
+function colorNameAcc(c){return c==='r'?'червоне':'чорне';}
+
+/* ---- план ставок: мартингейл + розподіл залишку (кратність 5) ---- */
+function planFor(balance,wantSteps){
+  var n,base,factor,bets,rem,k,j,t,cost;
+  for(n=Math.min(MAXSTEPS,Math.max(1,wantSteps));n>=1;n--){
+    factor=(1<<n)-1;
+    base=Math.floor(balance/factor/UNIT)*UNIT;
+    if(base<UNIT)continue;
+    bets=[];
+    for(k=0;k<n;k++)bets.push(base<<k);
+    rem=balance-base*factor;
+    for(k=0;k<n;k++){
+      cost=UNIT*((1<<(n-k))-1);
+      t=Math.floor(rem/cost);
+      if(t>0){
+        for(j=k;j<n;j++)bets[j]+=UNIT*t*(1<<(j-k));
+        rem-=t*cost;
+      }
+    }
+    return {bets:bets,committed:balance-rem,leftover:rem,steps:n,reduced:n<wantSteps};
+  }
+  return null;
+}
+
+/* ---- стан ---- */
+function seedHist(){var a=[],i;for(i=0;i<HSHOW;i++)a.push(rnd37());return a;}
+function freshStats(){return {series:0,wins:0,losses:0,byStep:[0,0,0,0,0,0,0,0],best:0,bestOf:0,profit:0,maxBal:310,million:false};}
+function defaults(){return {v:1,balance:310,steps:5,color:'r',happy:5,
+  hist:[seedHist(),seedHist(),seedHist()],
+  pending:[],pick:null,phase:'bet',phaseEnd:Date.now()+BET_MS,
+  dismissed:false,summaries:[],stats:freshStats()};}
+function num(x,d){return (typeof x==='number'&&isFinite(x))?x:d;}
+function validEntry(p){
+  return !!(p&&typeof p==='object'
+    &&typeof p.table==='number'&&p.table>=0&&p.table<NT
+    &&(p.color==='r'||p.color==='b')
+    &&typeof p.steps==='number'&&p.steps>=1&&p.steps<=MAXSTEPS
+    &&Array.isArray(p.bets)&&p.bets.length===p.steps&&p.bets.every(function(x){return typeof x==='number'&&x>0;})
+    &&typeof p.committed==='number'
+    &&Array.isArray(p.tables)&&p.tables.length===NT
+    &&p.tables.every(function(s){return s&&typeof s.step==='number'&&typeof s.losses==='number'
+      &&typeof s.done==='boolean'&&typeof s.wonStep==='number'&&typeof s.profit==='number';}));
+}
+function load(){
+  var d=null,S=defaults(),i;
+  try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  if(!d||typeof d!=='object')return S;
+  S.balance=Math.max(0,Math.round(num(d.balance,310)));
+  S.steps=Math.min(MAXSTEPS,Math.max(1,Math.round(num(d.steps,5))));
+  S.color=d.color==='b'?'b':'r';
+  S.happy=Math.max(0,Math.round(num(d.happy,5)));
+  if(Array.isArray(d.hist)&&d.hist.length===NT&&d.hist.every(function(h){
+    return Array.isArray(h)&&h.length>0&&h.every(function(x){return typeof x==='number'&&x>=0&&x<=36;});
+  }))S.hist=d.hist.map(function(h){return h.slice(0,HKEEP);});
+  if(d.phase==='spin')S.phase='spin';
+  S.phaseEnd=num(d.phaseEnd,Date.now()+BET_MS);
+  S.pick=(typeof d.pick==='number'&&d.pick>=0&&d.pick<NT)?d.pick:null;
+  S.dismissed=!!d.dismissed;
+  if(Array.isArray(d.summaries))S.summaries=d.summaries.filter(validEntry).slice(0,10);
+  if(Array.isArray(d.pending))S.pending=d.pending.filter(validEntry);
+  if(d.stats&&typeof d.stats==='object'){
+    var st=S.stats;
+    st.series=num(d.stats.series,0);st.wins=num(d.stats.wins,0);st.losses=num(d.stats.losses,0);
+    if(Array.isArray(d.stats.byStep))for(i=0;i<MAXSTEPS;i++)st.byStep[i]=num(d.stats.byStep[i],0);
+    st.best=num(d.stats.best,0);st.bestOf=num(d.stats.bestOf,0);st.profit=num(d.stats.profit,0);
+    st.maxBal=Math.max(S.balance,num(d.stats.maxBal,S.balance));st.million=!!d.stats.million;
+  }
+  return S;
+}
+var S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+function activeEntry(){
+  for(var i=0;i<S.pending.length;i++)if(!S.pending[i].myResolved)return S.pending[i];
+  return null;
+}
+/* серія на ходу (або ось-ось стартує) — фази летять швидко, без очікування */
+function isQuick(){return S.pending.length>0||S.pick!=null;}
+function betDur(){return isQuick()?QGAP:BET_MS;}
+function spinDur(){return isQuick()?QSPIN:SPIN_MS;}
+function latestPending(){return S.pending.length?S.pending[S.pending.length-1]:null;}
+function cmpEntry(){
+  for(var i=S.pending.length-1;i>=0;i--)if(S.pending[i].myResolved)return {p:S.pending[i],live:true};
+  if(!S.dismissed&&S.summaries.length)return {p:S.summaries[0],live:false};
+  return null;
+}
+
+function createEntry(table){
+  var pl=planFor(S.balance,S.steps);
+  if(!pl)return null;
+  var tabs=[],i;
+  for(i=0;i<NT;i++)tabs.push({step:0,losses:0,done:false,wonStep:-1,profit:0});
+  return {table:table,color:S.color,bets:pl.bets,committed:pl.committed,leftover:pl.leftover,
+    steps:pl.steps,startBal:S.balance,myResolved:false,ts:Date.now(),tables:tabs,verdict:null};
+}
+
+/* ---- ігровий цикл ---- */
+function startSpin(){
+  var a=activeEntry();
+  if(!a&&S.pick!=null){
+    a=createEntry(S.pick);
+    S.pick=null;
+    if(a){S.pending.push(a);S.dismissed=false;}
+  }
+  if(a)S.balance-=a.bets[a.tables[a.table].step];
+}
+
+var revealAt=0;
+function endSpin(){
+  var nums=[],t,i,p,st,all;
+  for(t=0;t<NT;t++){
+    nums.push(rnd37());
+    S.hist[t].unshift(nums[t]);
+    if(S.hist[t].length>HKEEP)S.hist[t].length=HKEEP;
+  }
+  for(i=0;i<S.pending.length;i++){
+    p=S.pending[i];
+    for(t=0;t<NT;t++){
+      st=p.tables[t];
+      if(st.done)continue;
+      if(colorOf(nums[t])===p.color){
+        st.done=true;st.wonStep=st.step;st.profit=p.bets[st.step]-st.losses;
+      }else{
+        st.losses+=p.bets[st.step];st.step++;
+        if(st.step>=p.steps){st.done=true;st.wonStep=-1;st.profit=-p.committed;}
+      }
+    }
+    if(!p.myResolved&&p.tables[p.table].done)resolveMine(p);
+  }
+  for(i=S.pending.length-1;i>=0;i--){
+    p=S.pending[i];all=true;
+    for(t=0;t<NT;t++)if(!p.tables[t].done){all=false;break;}
+    if(all){finalizeEntry(p);S.pending.splice(i,1);}
+  }
+  revealAt=Date.now();
+}
+
+function resolveMine(p){
+  var st=p.tables[p.table];
+  p.myResolved=true;
+  S.stats.series++;
+  S.stats.profit+=st.profit;
+  if(st.wonStep>=0){
+    S.balance+=2*p.bets[st.wonStep];
+    S.stats.wins++;
+    if(st.wonStep<MAXSTEPS)S.stats.byStep[st.wonStep]++;
+    toast('🎉 Вгадав з '+(st.wonStep+1)+'-го разу! +'+fmt(st.profit)+' ₴','good');
+    confetti(36);
+  }else{
+    S.stats.losses++;
+    toast('💥 Не зайшло за '+p.steps+' '+ukr(p.steps,'спробу','спроби','спроб')+' · −'+fmt(p.committed)+' ₴','bad');
+  }
+  if(S.balance>S.stats.maxBal)S.stats.maxBal=S.balance;
+  if(S.balance>=1000000&&!S.stats.million){
+    S.stats.million=true;
+    setTimeout(function(){toast('🏆 МІЛЬЙОН! ТИ ЗРОБИВ ЦЕ! 🏆','gold');confetti(140);},900);
+  }
+}
+
+function finalizeEntry(p){
+  var i,st,best=Infinity,bestTables=[];
+  for(i=0;i<NT;i++){st=p.tables[i];if(st.wonStep>=0&&st.wonStep<best)best=st.wonStep;}
+  if(best!==Infinity)for(i=0;i<NT;i++)if(p.tables[i].wonStep===best)bestTables.push(i+1);
+  var my=p.tables[p.table];
+  var guessed=my.wonStep>=0&&my.wonStep===best;
+  S.stats.bestOf++;
+  if(guessed)S.stats.best++;
+  var vt;
+  if(best===Infinity)vt='Жоден стіл не дав би виграшу цього разу';
+  else if(guessed&&bestTables.length===1)vt='🎯 Ти обрав найкращий стіл!';
+  else if(guessed)vt='🎯 Твій стіл серед найшвидших (з '+(best+1)+'-го разу)';
+  else vt='Найшвидшим був стіл '+bestTables.join(' і ')+' (з '+(best+1)+'-го разу)';
+  p.verdict={text:vt,guessed:guessed};
+  S.summaries.unshift(p);
+  if(S.summaries.length>10)S.summaries.length=10;
+}
+
+function catchUp(){
+  var changed=false,spins=0,maxDur=Math.max(BET_MS,SPIN_MS);
+  if(S.phaseEnd-Date.now()>maxDur+60000){
+    S.phaseEnd=Date.now()+(S.phase==='bet'?BET_MS:SPIN_MS);changed=true;
+  }
+  while(Date.now()>=S.phaseEnd&&spins<220){
+    if(S.phase==='bet'){S.phase='spin';startSpin();S.phaseEnd+=spinDur();}
+    else{endSpin();S.phase='bet';S.phaseEnd+=betDur();spins++;}
+    changed=true;
+    if(spins>=10&&!S.pending.length&&S.pick==null&&Date.now()>=S.phaseEnd){
+      S.phase='bet';S.phaseEnd=Date.now()+BET_MS;
+      break;
+    }
+  }
+  if(changed){save();render();}
+}
+
+/* ---- дії ---- */
+function tapTable(t){
+  if(activeEntry()){toast('Серія вже йде — зачекай','info');return;}
+  if(S.pick!=null)return;
+  if(S.pending.length){toast('Зачекай — дивимось інші столи','info');return;}
+  if(!planFor(S.balance,S.steps)){toast('Замало грошей — задай рахунок у ⚙','bad');return;}
+  S.pick=t;
+  if(S.phase==='bet'){
+    S.phaseEnd=Date.now(); /* ставка зроблена — стартуємо одразу */
+  }else{
+    /* кулька вже крутиться: цей спін покажемо, але він не рахується */
+    S.phaseEnd=Math.min(S.phaseEnd,Date.now()+LATE_CUT);
+    toast('Цей спін не рахується — серія з наступного','info');
+  }
+  save();render();
+  catchUp();
+}
+
+/* ---- рендер ---- */
+function render(){
+  $('bal').textContent=fmt(S.balance);
+  $('rec').textContent='рекорд '+fmt(S.stats.maxBal)+' ₴';
+  $('hVal').textContent=S.happy;
+  renderTables();
+  renderPanel();
+  renderCmp();
+  renderTimer();
+}
+function chipsFor(p,t){
+  if(!p)return '';
+  var st=p.tables[t],out='',i;
+  if(st.done){
+    if(st.wonStep>=0)return '<span class="okTxt">✓ з '+(st.wonStep+1)+'-го · +'+fmt(st.profit)+'</span>';
+    return '<span class="badTxt">✗ −'+fmt(p.committed)+'</span>';
+  }
+  for(i=0;i<p.steps;i++){
+    out+=i<st.step?'<i class="x"></i>':(i===st.step?'<i class="cur"></i>':'<i class="fut"></i>');
+  }
+  return out;
+}
+function renderTables(){
+  var a=activeEntry(),rel=a||latestPending(),html='',t,i;
+  for(t=0;t<NT;t++){
+    var mine=a?a.table===t:S.pick===t;
+    var pickable=!a&&S.phase==='bet';
+    var res;
+    if(S.phase==='spin')res='<div class="wheel"></div>';
+    else{
+      var n=S.hist[t][0];
+      var pop=(Date.now()-revealAt<1600)?' pop':'';
+      res='<div class="num '+colorOf(n)+pop+'">'+n+'</div>';
+    }
+    var hist='',hh=S.hist[t].slice(0,HSHOW);
+    for(i=0;i<hh.length;i++)hist+='<span class="hq '+colorOf(hh[i])+'">'+hh[i]+'</span>';
+    html+='<div class="tcard'+(mine?' mine':'')+(pickable?' pickable':'')+'" data-t="'+t+'">'
+      +'<div class="tname">Стіл '+(t+1)+(mine?'<span class="chipMine">'+(a?'ТВІЙ':'СТАВКА')+'</span>':'')+'</div>'
+      +'<div class="tres">'+res+'</div>'
+      +'<div class="tsteps">'+chipsFor(rel,t)+'</div>'
+      +'<div class="thist">'+hist+'</div>'
+      +'</div>';
+  }
+  $('tables').innerHTML=html;
+}
+function renderPanel(){
+  var a=activeEntry(),h1='',h2='';
+  var cw='<b class="cw '+(S.color==='r'?'cr':'cb')+'">'+colorName(S.color)+'</b>';
+  if(a){
+    var st=a.tables[a.table];
+    var acw='<b class="cw '+(a.color==='r'?'cr':'cb')+'">'+colorName(a.color)+'</b>';
+    if(S.phase==='bet'){
+      h1='Стіл '+(a.table+1)+' · крок '+(st.step+1)+' з '+a.steps+' · ставка '+fmt(a.bets[st.step])+' ₴ на '+acw;
+      h2='Зайде — <b class="ok">+'+fmt(a.bets[st.step]-st.losses)+' ₴</b>'
+        +(st.step+1<a.steps?' · ні — наступна ставка '+fmt(a.bets[st.step+1])+' ₴':' · <b class="warn">остання спроба!</b>');
+    }else{
+      h1='Стіл '+(a.table+1)+' · '+fmt(a.bets[st.step])+' ₴ на '+acw;
+      h2='Крок '+(st.step+1)+' з '+a.steps+' · крутиться…';
+    }
+  }else if(S.pick!=null){
+    var pl=planFor(S.balance,S.steps);
+    if(pl){
+      if(S.phase==='spin'){
+        h1='Стіл '+(S.pick+1)+' прийнято · цей спін <b class="warn">не рахується</b>';
+        h2='Ти не встиг на нього поставити — серія почнеться з наступного числа';
+      }else{
+        h1='Стіл '+(S.pick+1)+': ставлю '+fmt(pl.bets[0])+' ₴ на '+cw+' · стартуємо!';
+        h2='План: '+pl.bets.map(fmt).join(' → ')+' · разом '+fmt(pl.committed)+' ₴'
+          +(pl.leftover?' · залишок '+fmt(pl.leftover)+' ₴':'');
+      }
+    }else{S.pick=null;h1='Замало грошей';}
+  }else if(S.pending.length){
+    h1='Дивимось, що на інших столах…';
+    h2='Твій результат уже зараховано — швидко доганяємо порівняння';
+  }else if(S.phase==='bet'){
+    var pl2=planFor(S.balance,S.steps);
+    if(pl2){
+      h1='На якому столі найшвидше випаде '+cw+'? Тапни його!';
+      h2='Ставки: '+pl2.bets.map(fmt).join(' → ')+' · банк '+fmt(pl2.committed)+' ₴'
+        +(pl2.leftover?' · залишок '+fmt(pl2.leftover)+' ₴':'')
+        +(pl2.reduced?' · <span class="warn">вистачає на '+pl2.steps+' '+ukr(pl2.steps,'крок','кроки','кроків')+'</span>':'')
+        +'<br>Після тапу серія прокрутиться швидко, без чекання';
+    }else{
+      h1='Грошей не лишилось 😢';
+      h2='Відкрий ⚙ і задай новий рахунок';
+    }
+  }else{
+    h1='Кулька крутиться… 🎲';
+    h2='Можна тапнути стіл уже зараз — рахуватиметься з наступного спіну';
+  }
+  $('panel').innerHTML='<div class="p1">'+h1+'</div><div class="p2">'+h2+'</div>';
+}
+function renderCmp(){
+  var c=cmpEntry(),box=$('cmp');
+  if(!c){box.className='cmpBox hidden';box.innerHTML='';return;}
+  var p=c.p,rows='',t,st,mark,txt;
+  for(t=0;t<NT;t++){
+    st=p.tables[t];
+    mark=t===p.table?' <span class="you">твій вибір</span>':'';
+    if(!st.done)txt='⏳ спроба '+(st.step+1)+' з '+p.steps+'…';
+    else if(st.wonStep>=0)txt=(t===p.table?'✅ вгадав з ':'✅ зайшло б з ')+(st.wonStep+1)+'-го разу · <b class="ok">+'+fmt(st.profit)+' ₴</b>';
+    else txt='❌ жодного разу · <b class="bad">−'+fmt(p.committed)+' ₴</b>';
+    rows+='<div class="cmpRow"><span class="cmpT">Стіл '+(t+1)+mark+'</span><span class="cmpR">'+txt+'</span></div>';
+  }
+  var head='Порівняння · на '+colorNameAcc(p.color)+' · банк '+fmt(p.committed)+' ₴';
+  var foot=c.live
+    ?'<div class="cmpFoot wait">Інші столи ще крутяться…</div>'
+    :'<div class="cmpFoot'+(p.verdict&&p.verdict.guessed?' gold':'')+'">'+(p.verdict?p.verdict.text:'')+'</div>';
+  box.className='cmpBox';
+  box.innerHTML=(c.live?'':'<button class="cmpX" id="cmpX">✕</button>')
+    +'<div class="cmpHead">'+head+'</div>'+rows+foot;
+  if(!c.live){
+    var x=$('cmpX');
+    if(x)x.addEventListener('click',function(){S.dismissed=true;save();render();});
+  }
+}
+function renderTimer(){
+  var left=Math.max(0,S.phaseEnd-Date.now());
+  var quick=isQuick();
+  var dur=S.phase==='bet'?betDur():spinDur();
+  $('phSec').textContent=quick?'':Math.ceil(left/1000)+'с';
+  $('phFill').style.width=Math.max(0,Math.min(100,left/dur*100))+'%';
+  var lbl=quick?'Серія йде — крутимо швидко':(S.phase==='bet'?'Ставки відкрито':'Крутиться… (можна ставити на наступний)');
+  if($('phLbl').textContent!==lbl){
+    $('phLbl').textContent=lbl;
+    document.body.classList.toggle('spinPhase',S.phase==='spin');
+  }
+}
+
+/* ---- тост і конфеті ---- */
+var toastTmr=null;
+function toast(txt,kind){
+  var el=$('toast');
+  el.textContent=txt;
+  el.className='on '+(kind||'info');
+  clearTimeout(toastTmr);
+  toastTmr=setTimeout(function(){el.className='';},3400);
+}
+function confetti(nn){
+  var fx=$('fx');fx.innerHTML='';
+  var colors=['#e94560','#ffd166','#2dd4a7','#4cc9f0','#f5f5ff'];
+  for(var i=0;i<nn;i++){
+    var s=document.createElement('i');
+    s.style.left=(Math.random()*100)+'%';
+    s.style.background=colors[i%colors.length];
+    var sz=Math.floor(6+Math.random()*7);
+    s.style.width=sz+'px';s.style.height=Math.max(4,Math.floor(sz*0.55))+'px';
+    s.style.animationDelay=(Math.random()*0.7)+'s';
+    s.style.animationDuration=(2.1+Math.random()*1.6)+'s';
+    s.style.setProperty('--r',Math.floor(Math.random()*720-360)+'deg');
+    fx.appendChild(s);
+  }
+  setTimeout(function(){fx.innerHTML='';},4600);
+}
+
+/* ---- модалки ---- */
+function syncSettings(){
+  $('inBal').value=S.balance;
+  $('vSteps').textContent=S.steps;
+  $('optR').className='cbtn r'+(S.color==='r'?' on':'');
+  $('optB').className='cbtn b'+(S.color==='b'?' on':'');
+  var a=activeEntry();
+  $('btnApplyBal').disabled=!!a;
+  $('balNote').textContent=a?'Серія триває — рахунок зміниться після її кінця':'';
+  var pl=planFor(S.balance,S.steps);
+  $('planPrev').innerHTML=pl
+    ?('План на зараз: '+pl.bets.map(fmt).join(' → ')+'<br>разом '+fmt(pl.committed)+' ₴ · залишок '+fmt(pl.leftover)+' ₴'
+      +(pl.reduced?' · <span class="warn">вистачає лише на '+pl.steps+' '+ukr(pl.steps,'крок','кроки','кроків')+'</span>':''))
+    :'Замало грошей навіть на одну ставку 😢';
+}
+function syncStats(){
+  var s=S.stats,i,rows='',mx=1;
+  for(i=0;i<MAXSTEPS;i++)if(s.byStep[i]>mx)mx=s.byStep[i];
+  for(i=0;i<MAXSTEPS;i++){
+    if(s.byStep[i]>0||i<S.steps){
+      rows+='<div class="stRow"><span class="stL">з '+(i+1)+'-го разу</span>'
+        +'<span class="stBar"><i style="width:'+(s.byStep[i]/mx*100)+'%"></i></span><b>'+s.byStep[i]+'</b></div>';
+    }
+  }
+  $('stTop').innerHTML=
+    '<div class="stBig">Серій зіграно: <b>'+s.series+'</b> · вгадав: <b class="ok">'+s.wins+'</b> · ні: <b class="bad">'+s.losses+'</b></div>'
+   +'<div class="stBig">Найкращий стіл вгадано: <b class="warn">'+s.best+'</b> із <b>'+s.bestOf+'</b></div>'
+   +'<div class="stBig">Разом за весь час: <b class="'+(s.profit>=0?'ok':'bad')+'">'+(s.profit>=0?'+':'')+fmt(s.profit)+' ₴</b></div>'
+   +'<div class="stBig">Рекорд рахунку: <b>'+fmt(s.maxBal)+' ₴</b></div>';
+  $('stSteps').innerHTML=rows||'<div class="stEmpty">Ще нема виграшів</div>';
+}
+function armConfirm(btn,fn){
+  if(btn.dataset.armed){
+    delete btn.dataset.armed;
+    btn.textContent=btn.dataset.label;
+    fn();
+  }else{
+    btn.dataset.armed='1';
+    btn.dataset.label=btn.textContent;
+    btn.textContent='Точно?';
+    setTimeout(function(){
+      if(btn.dataset.armed){delete btn.dataset.armed;btn.textContent=btn.dataset.label;}
+    },2600);
+  }
+}
+
+/* ---- обробники ---- */
+$('tables').addEventListener('click',function(e){
+  var c=e.target.closest?e.target.closest('.tcard'):null;
+  if(!c){var n=e.target;while(n&&n!==this&&!(n.classList&&n.classList.contains('tcard')))n=n.parentNode;if(n&&n!==this)c=n;}
+  if(c)tapTable(+c.getAttribute('data-t'));
+});
+$('hMinus').addEventListener('click',function(){S.happy=Math.max(0,S.happy-1);save();$('hVal').textContent=S.happy;});
+$('hPlus').addEventListener('click',function(){S.happy++;save();$('hVal').textContent=S.happy;});
+$('btnSettings').addEventListener('click',function(){syncSettings();$('modalSet').classList.remove('hidden');});
+$('btnCloseSet').addEventListener('click',function(){$('modalSet').classList.add('hidden');});
+$('modalSet').addEventListener('click',function(e){if(e.target===this)this.classList.add('hidden');});
+$('btnStats').addEventListener('click',function(){syncStats();$('modalStats').classList.remove('hidden');});
+$('btnCloseStats').addEventListener('click',function(){$('modalStats').classList.add('hidden');});
+$('modalStats').addEventListener('click',function(e){if(e.target===this)this.classList.add('hidden');});
+$('sMinus').addEventListener('click',function(){S.steps=Math.max(1,S.steps-1);save();syncSettings();render();});
+$('sPlus').addEventListener('click',function(){S.steps=Math.min(MAXSTEPS,S.steps+1);save();syncSettings();render();});
+$('optR').addEventListener('click',function(){S.color='r';save();syncSettings();render();});
+$('optB').addEventListener('click',function(){S.color='b';save();syncSettings();render();});
+$('btnApplyBal').addEventListener('click',function(){
+  if(activeEntry())return;
+  var v=Math.max(0,Math.min(99999999,Math.round(Number($('inBal').value)||0)));
+  S.balance=v;
+  if(v>S.stats.maxBal)S.stats.maxBal=v;
+  save();syncSettings();render();
+  toast('Рахунок: '+fmt(v)+' ₴','info');
+});
+$('btnResetStats').addEventListener('click',function(){
+  var b=this;
+  armConfirm(b,function(){
+    var keepMax=S.balance;
+    S.stats=freshStats();
+    S.stats.maxBal=keepMax;
+    S.summaries=[];S.dismissed=false;
+    save();render();
+    toast('Статистику скинуто','info');
+  });
+});
+$('btnResetAll').addEventListener('click',function(){
+  var b=this;
+  armConfirm(b,function(){
+    var h=S.happy;
+    S=defaults();
+    S.happy=h;
+    save();render();syncSettings();
+    toast('Гру скинуто — рахунок 310 ₴','info');
+  });
+});
+document.addEventListener('gesturestart',function(e){e.preventDefault();});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){catchUp();renderTimer();}});
+
+/* ---- старт ---- */
+window.DBG={planFor:planFor,get state(){return S;},catchUp:catchUp,endSpin:endSpin,save:save,render:render};
+catchUp();
+render();
+setInterval(function(){catchUp();renderTimer();},250);
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>
